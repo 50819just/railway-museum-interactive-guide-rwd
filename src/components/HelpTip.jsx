@@ -3,7 +3,7 @@ import Icon from './Icon'
 import './HelpTip.css'
 
 // Shared secondary guidance. Warnings and transaction details stay visible.
-export default function HelpTip({ children, label = '說明', id }) {
+export default function HelpTip({ children, label = '說明', id, text }) {
   const generatedId = useId()
   const contentId = id || `help-${generatedId}`
   const root = useRef(null)
@@ -48,10 +48,10 @@ export default function HelpTip({ children, label = '說明', id }) {
     return () => { window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true) }
   }, [open])
   return <span ref={root} className="help-tip" onMouseEnter={show} onMouseLeave={leave}>
-    <button ref={trigger} type="button" className="help-tip-trigger" aria-label={label} aria-expanded={open} aria-controls={contentId} aria-describedby={open ? contentId : undefined}
+    <button ref={trigger} type="button" className={`help-tip-trigger${text ? ' has-text' : ''}`} aria-label={label} aria-expanded={open} aria-controls={contentId} aria-describedby={open ? contentId : undefined}
       onFocus={show} onBlur={event => { if (!root.current?.contains(event.relatedTarget)) close() }}
       onPointerDown={event => { if (event.pointerType === 'touch' || event.pointerType === 'pen') { touchClick.current = true; pinned.current = !pinned.current; setOpen(pinned.current) } }}
-      onClick={() => { if (touchClick.current) { touchClick.current = false; return }; pinned.current = !pinned.current; setOpen(pinned.current) }}><Icon name="help" size={21}/></button>
+      onClick={() => { if (touchClick.current) { touchClick.current = false; return }; pinned.current = !pinned.current; setOpen(pinned.current) }}><Icon name="help" size={text ? 18 : 21}/>{text && <span className="help-tip-text" aria-hidden="true">{text}</span>}</button>
     <span ref={panel} id={contentId} className="help-tip-popover" popover="manual" role="tooltip" hidden={!open}>{children}</span>
   </span>
 }

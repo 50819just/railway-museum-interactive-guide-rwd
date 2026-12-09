@@ -34,7 +34,7 @@ export default function JourneySettingsDialog({ onClose, onChooseMode, onRestart
       <p className="settings-reset-preserved">{c.preserved}</p>
       <div className="settings-confirm-actions"><button type="button" className="entry-secondary" onClick={() => changeStep(false)}>{c.backSettings}</button><button type="button" className="settings-danger" onClick={reset}>{c.resetConfirm}</button></div>
     </> : <div className="settings-options">
-      <div className="settings-option"><button type="button" disabled={locked} onClick={onChooseMode}><Icon name="map" size={22}/><span><strong>{c.changeSettings}</strong><small>{locked ? c.lockedDescription : c.beforeDescription}</small></span><Icon name="chevronDown" className="settings-option-arrow" size={18}/></button><HelpTip label={c.rule}>{c.rule} {c.beforeDescription}</HelpTip></div>
+      <div className="settings-option"><button type="button" disabled={locked} onClick={onChooseMode}><Icon name="map" size={22}/><span><strong>{c.changeSettings}</strong><small>{locked ? c.lockedDescription : c.beforeDescription}</small></span><Icon name="chevronDown" className="settings-option-arrow" size={18}/></button></div>
       <div className="settings-option"><button type="button" onClick={() => changeStep(true)}><Icon name="restart" size={22}/><span><strong>{c.restart}</strong><small>{c.restartHint}</small></span><Icon name="chevronDown" className="settings-option-arrow" size={18}/></button><HelpTip label={c.resetBody}>{c.resetBody} {c.preserved}</HelpTip></div>
     </div>}
   </dialog>

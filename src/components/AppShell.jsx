@@ -10,6 +10,8 @@ import './BrandIdentity.css'
 import './AppNavigation.css'
 import RelatedWorks from './RelatedWorks'
 import { APP_VERSION } from '../data/release'
+import { isGuestSession, requestGuestLogin } from '../features/entry/guestSession'
+import { guestCopy } from '../features/entry/guestCopy'
 
 const brandMark = `${import.meta.env.BASE_URL}images/railway-arch-mark.svg`
 const navigation = [
@@ -100,14 +102,15 @@ export default function AppShell({ children, page, onNavigate, onOpenJourneySett
         </div>
         <span className="desktop-location"><Icon name={page === 'train' ? 'train' : page === 'photos' ? 'camera' : page === 'puzzles' ? 'puzzle' : page === 'more' || page === 'family' ? 'grid' : 'map'} size={18}/> {page === 'visit' ? t('visit.title') : localize(locationLabels[page])}</span>
         <div className="header-actions"><LanguageSwitcher/>
-          <button className="header-login-button" type="button" onClick={() => onNavigate('family')} aria-label={t('appShell.copy.family.copy')} title={t('appShell.header.login.button.title')}><Icon name="user" size={19}/><span>{t('appShell.span.text')}</span></button>
+          {isGuestSession()
+            ? <button className="header-login-button is-guest" type="button" onClick={requestGuestLogin} aria-label={`${guestCopy(locale).guest}・${guestCopy(locale).login}`} title={guestCopy(locale).helpBody}><span className="header-guest-tag">{guestCopy(locale).guest}</span><Icon name="user" size={19}/><span>{t('appShell.span.text')}</span></button>
+            : <button className="header-login-button" type="button" onClick={() => onNavigate('family')} aria-label={t('appShell.copy.family.copy')} title={t('appShell.header.login.button.title')}><Icon name="user" size={19}/><span>{t('appShell.span.text')}</span></button>}
           <button ref={menuButtonRef} className="header-menu-button" type="button" aria-label={t('appShell.header.menu.button.aria.label')} aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="app-navigation-dialog" onClick={openMenu}><Icon name="menu" size={23}/></button>
         </div>
       </header>
       <DrawHost/>
       <ActivityNotice onNavigate={onNavigate}/>
       <main id="main" tabIndex={-1}>{localize(children)}</main>
-      {onOpenJourneySettings && <footer className="journey-settings-entry"><button type="button" onClick={onOpenJourneySettings} aria-haspopup="dialog">旅程設定</button></footer>}
     </div>
     <nav ref={bottomNavRef} className="bottom-nav" aria-label={t('appShell.bottom.nav.aria.label')}>{navigation.map(item => <button key={item.id} aria-label={localize(item.name)} title={localize(item.name)} onClick={() => onNavigate(item.id)} aria-current={activePage === item.id ? 'page' : undefined} className={activePage === item.id ? 'is-active' : ''}><Icon name={item.icon}/><span>{localize(item.name)}</span>{item.preview && <small className="sr-only">{t('appShell.sr.only.text')}</small>}</button>)}</nav>
     <dialog ref={dialogRef} id="app-navigation-dialog" className="app-navigation-dialog" aria-labelledby="app-navigation-title" onKeyDown={trapDialogFocus} onClose={finishClosing} onClick={event => { if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeMenu() } }}>
@@ -117,6 +120,7 @@ export default function AppShell({ children, page, onNavigate, onOpenJourneySett
         <button className="navigation-family-link" type="button" onClick={() => navigateFromMenu('visit')} aria-current={page === 'visit' ? 'page' : undefined}><Icon name="list"/><span>{t('visit.title')}</span><Icon name="arrow" size={19}/></button>
         <button className="navigation-family-link" type="button" onClick={() => navigateFromMenu('more')} aria-current={page === 'more' ? 'page' : undefined}><Icon name="info"/><span>{t('appShell.span.text.2')}</span><Icon name="arrow" size={19}/></button>
         <button className="navigation-family-link" type="button" onClick={() => navigateFromMenu('family')}><Icon name="user"/><span>{t('appShell.copy.family.copy')}</span><Icon name="arrow" size={19}/></button>
+        {onOpenJourneySettings && <button className="navigation-family-link" type="button" aria-haspopup="dialog" onClick={() => { closeMenu(); setTimeout(onOpenJourneySettings, 0) }}><Icon name="restart"/><span>{guestCopy(locale).settingsTitle}</span><Icon name="arrow" size={19}/></button>}
         <RelatedWorks/>
         <p className="navigation-version" aria-label={t('navigation.versionLabel', { version: `V${APP_VERSION}` })}>{t('appShell.brand.name.text')}<span>V{APP_VERSION}</span></p>
       </div>

@@ -43,7 +43,7 @@ function QuizQuestion({ quiz, questions, onSubmit, party }) {
     {presentation.family && <FamilyTeamCard compact/>}
     <h3 tabIndex={-1} data-bonus-focus>{localize(presentation.title)}</h3>
     {presentation.family && <div className="family-experience-clue"><strong>{fc.clue}</strong><p>{localize(question.hint)}</p></div>}
-    {easy && !presentation.family && <HelpTip label={bonusCopy('hint')}>{localize(question.hint)}</HelpTip>}
+    {easy && !presentation.family && <details className="bonus-hint"><summary><Icon name="info" size={16}/>{bonusCopy('hint')}</summary><p>{localize(question.hint)}</p></details>}
     <div className="bonus-popup-options" role="group" aria-label={t('bonusDialog.bonus.popup.options.aria.label')}>{presentation.choices.map((choice, index) => <button key={choice} type="button" aria-pressed={selected === index} onClick={() => choose(index)}><span className="bonus-option-letter">{localize(String.fromCharCode(65 + index))}</span><span>{localize(choice)}</span>{selected === index && <Icon name="check" size={19}/>}</button>)}</div>
     <p ref={errorNotice} tabIndex={-1} className="bonus-popup-error" role="alert">{localize(error)}</p>
     <button className="bonus-popup-primary" type="button" disabled={selected === null} onClick={confirm}>{t('bonusDialog.bonus.popup.primary.text')}<Icon name="arrow" size={18}/></button>

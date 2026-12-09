@@ -67,3 +67,8 @@
 .bonus-popup-mission { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
 .bonus-popup-mission > p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .bonus-popup .bonus-popup-options button { overflow-wrap: anywhere; }
+/* Easy-mode hint is a game feature, so it reads as a "show hint" toggle instead of a help icon. */
+.bonus-hint { margin: 0 0 12px; border-radius: 12px; background: #fff6e3; color: #6c470d; }
+.bonus-hint summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+.bonus-hint summary::-webkit-details-marker { display: none; }
+.bonus-hint p { margin: 0; padding: 0 14px 12px; font-size: 14px; line-height: 1.8; }

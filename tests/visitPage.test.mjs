@@ -29,13 +29,13 @@ test('all prompt IDs are unique and their data keys exist in every locale', () =
  for(const copy of Object.values(visitCopies))for(const task of observationTasks){assert.ok(copy[task.titleKey.replace('visit.','')]);assert.ok(copy[task.bodyKey.replace('visit.','')])}
 })
 test('new page is registered, lazy loaded and allowed for guests', () => {
- const app=source('src/App.jsx');assert.match(app,/const VisitPage = lazy/);assert.match(app,/'payment-demo','visit'\]\.includes/);assert.match(app,/!\['explore', 'puzzles', 'visit'\]\.includes/);assert.match(app,/page==='visit'&&<VisitPage onNavigate=\{navigate\}/)
+ const app=source('src/App.jsx');assert.match(app,/const VisitPage = lazy/);assert.match(app,/'payment-demo','visit'\]\.includes/);assert.match(app,/!\['explore', 'puzzles', 'visit', 'more'\]\.includes/);assert.match(app,/page==='visit'&&<VisitPage onNavigate=\{navigate\}/)
 })
 test('page has public menu and service entries without a fifth primary tab', () => {
  const shell=source('src/components/AppShell.jsx');assert.match(shell,/navigateFromMenu\('visit'\)/);assert.match(source('src/features/more/MorePage.jsx'),/onNavigate\('visit'\)/)
  const primary=shell.split('const navigation = [')[1].split(']')[0];assert.doesNotMatch(primary,/visit/)
 })
 test('interaction is accessible and does not import storage, rewards or payment operations', () => {
- const page=source('src/features/visit/VisitPage.jsx');assert.match(page,/showServices &&/);assert.match(source('src/App.jsx'),/showServices=\{!guest\}/);assert.match(page,/type="checkbox"/);assert.match(page,/aria-live="polite"/);assert.match(page,/h1 tabIndex=\{-1\}/);assert.match(page,/t\('visit.scope'\)/)
+ const page=source('src/features/visit/VisitPage.jsx');assert.match(page,/showServices &&/);assert.doesNotMatch(source('src/App.jsx'),/showServices=\{!guest\}/);assert.match(page,/type="checkbox"/);assert.match(page,/aria-live="polite"/);assert.match(page,/h1 tabIndex=\{-1\}/);assert.match(page,/t\('visit.scope'\)/)
  for(const name of ['src/features/visit/VisitPage.jsx','src/features/visit/visitModel.js'])assert.doesNotMatch(source(name),/localStorage|sessionStorage|indexedDB|fetch\(|bonusStore|drawStore|paymentClient|journeyStore/)
 })

@@ -19,3 +19,11 @@ export function filterPuzzleStations(stations, collected, filter) {
   if (filter === 'missing') return stations.filter(station => !collected.has(station.id))
   return stations
 }
+
+// Arrival wins over bonus sources; a draw piece is labelled separately from quiz pieces.
+export function pieceSourceLabel(id, completed = [], bonusPieces = [], drawPieces = []) {
+  if (completed.includes(id)) return '到站收集'
+  if ((bonusPieces || []).includes(id)) return '答題補收・未到訪'
+  if ((drawPieces || []).includes(id)) return '抽卡補收・未到訪'
+  return '答題補收・未到訪'
+}

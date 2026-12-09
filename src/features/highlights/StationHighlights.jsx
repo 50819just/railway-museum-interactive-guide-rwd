@@ -18,7 +18,7 @@ export default function StationHighlights({ stationId }) {
  const source = cultureSources[data.source]
  function toggle(itemId) { setRevealed(ids => ids.includes(itemId) ? ids.filter(i => i !== itemId) : [...ids,itemId]) }
  return <section className="station-highlights" data-station-id={stationId} aria-labelledby={`${id}-title`}>
-   <div className="highlights-heading"><button className="highlights-toggle" type="button" aria-expanded={expanded} aria-controls={`${id}-body`} onClick={() => setExpanded(!expanded)}><Icon name="binoculars" size={19}/><span><strong id={`${id}-title`}>{c.title}</strong><small>{c.count}</small></span><Icon name={expanded ? 'up' : 'chevronDown'} size={19}/></button><HelpTip label={c.help}>{c.helpBody}</HelpTip></div>
+   <div className="highlights-heading"><button className="highlights-toggle" type="button" aria-expanded={expanded} aria-controls={`${id}-body`} onClick={() => setExpanded(!expanded)}><span className="panel-icon"><Icon name="binoculars" size={19}/></span><span><strong id={`${id}-title`}>{c.title}</strong><small>{c.count}</small></span><Icon name="chevronDown" size={19}/></button><HelpTip label={c.help}>{c.helpBody}</HelpTip></div>
    <div id={`${id}-body`} hidden={!expanded} className="highlights-body">
     <div className="highlights-banner"><img src={`${import.meta.env.BASE_URL}images/highlights-workshop-v1.jpg`} alt="" width="1536" height="1024" loading="lazy"/><h3>{c.heading}</h3></div>
     <p className="highlights-safety"><Icon name="info" size={18}/><span>{c.note}</span></p>

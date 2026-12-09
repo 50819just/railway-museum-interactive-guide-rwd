@@ -46,3 +46,17 @@
 @keyframes nearby-reveal { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes nearby-check { from { transform: scale(.7); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .nearby-explore *, .nearby-explore-reopen { animation: none !important; transition: none !important; } .nearby-explore button:active, .nearby-explore-reopen:active { transform: none; } }
+/* Shared collapsible-panel header (本站重點 / 附近探索): same icon chip, type scale, chevron and button sizes.
+   Distinction: highlights = white "must see" card with gold chip; nearby = soft green "optional" card with green chip. */
+.station-highlights .highlights-heading, .nearby-explore .nearby-explore-header { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 6px; }
+.station-highlights .highlights-toggle, .nearby-explore .nearby-explore-toggle { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 64px; padding: 10px 10px; border-radius: 14px; text-align: start; font-weight: 400 !important; }
+.station-highlights .highlights-toggle > span:not(.panel-icon), .nearby-explore .nearby-explore-toggle > span:not(.panel-icon) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.station-highlights .highlights-toggle strong, .nearby-explore .nearby-explore-toggle strong { display: block; font-size: 1.0625rem; font-weight: 800; line-height: 1.5; }
+.station-highlights .highlights-toggle small, .nearby-explore .nearby-explore-toggle small { display: block; font-size: .8125rem; font-weight: 400; line-height: 1.6; color: var(--muted, #41484a); }
+.panel-icon { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; }
+.station-highlights .panel-icon { background: #f6ead0; color: #8a5a12; }
+.nearby-explore .panel-icon { background: #dfeadf; color: #2f5a4c; }
+.station-highlights .highlights-toggle > svg, .nearby-explore .nearby-explore-toggle > svg { flex-shrink: 0; transition: transform 180ms ease; }
+.station-highlights .highlights-toggle[aria-expanded="true"] > svg, .nearby-explore .nearby-explore-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.nearby-explore .nearby-explore-close { width: 44px; min-height: 44px; }
+.station-highlights .highlights-toggle > .panel-icon, .nearby-explore .nearby-explore-toggle > .panel-icon { flex: 0 0 38px; }

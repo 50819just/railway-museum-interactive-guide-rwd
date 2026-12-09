@@ -12,7 +12,7 @@ import useBonus from '../bonus/useBonus'
 import { getDrawSnapshot, subscribeDraw, getDrawPieceIds } from '../draw/drawStore'
 import { drawPieceIds } from '../draw/drawModel'
 import EntryGuide from './EntryGuide'
-import { hasSeenEntryGuide, rememberEntryGuide } from './entryGuideModel'
+import { rememberEntryGuide } from './entryGuideModel'
 import { entryPointerFeedback, entryClickFeedback } from './entryFeedback'
 import HelpTip from '../../components/HelpTip'
 import { cloneElement, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -21,7 +21,6 @@ import { getBonusSnapshot } from '../bonus/bonusStore'
 import { collectedPuzzleIds } from '../bonus/bonusModel'
 import JourneySettingsDialog from './JourneySettingsDialog'
 import Icon from '../../components/Icon'
-import trapDialogFocus from '../../components/trapDialogFocus'
 import { getExplorationMode, setExplorationMode } from '../explore/explorationMode.js'
 import { entryPhase, entryTransition, existingParty, readEntry, saveEntry } from './entryModel.js'
 import './entry.css'
@@ -33,34 +32,11 @@ const partyLabel = party => getLocale() === 'zh-TW' ? (party === 'family' ? '親
 const modeLabel = mode => mode === 'free' ? guestCopy(getLocale()).free : guestCopy(getLocale()).recommended
 const collectionStarted = () => collectedPuzzleIds([...getJourneySnapshot().completed, ...getDrawPieceIds()], getBonusSnapshot()).length > 0
 
-function ConfirmJourneyDialog({ party, mode, onBack, onStart }) {
-  const locale = useLocale(), c = guestCopy(locale), fc = familyCopy(locale)
-  const dialogRef = useRef(null)
-  useEffect(() => {
-    const dialog = dialogRef.current
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    dialog.showModal()
-    return () => { dialog.close(); document.body.style.overflow = previous }
-  }, [])
-  return <dialog ref={dialogRef} className={`entry-mode-dialog entry-confirm-dialog${party === 'family' ? ' is-family' : ''}`} aria-labelledby="entry-confirm-title" aria-describedby="entry-confirm-rule" onKeyDown={trapDialogFocus} onCancel={event => { event.preventDefault(); onBack() }}>
-    <div className="entry-dialog-content">
-      <img className="entry-confirm-image" src={`${import.meta.env.BASE_URL}images/${party === 'family' ? 'experience-v1/family-team-v1.jpg' : 'entry/solo-visit-v1.png'}`} alt="" width="156" height="88"/>
-      <p className="entry-eyebrow">{c.confirmLabel}</p><h2 id="entry-confirm-title">{c.ready}</h2>
-      <p className="entry-confirm-combination">{partyLabel(party)} × {modeLabel(mode)}</p>
-      {party === 'family' && <><FamilyTeamCard compact/><div className="entry-family-confirm"><p className="entry-family-note">{fc.collection}</p><HelpTip label={fc.collectionHelp}>{fc.limit}</HelpTip></div></>}
-      <div id="entry-confirm-rule" className="entry-confirm-rule"><p><Icon name="info" size={18}/><strong>{c.rule}</strong></p><small>{c.ruleHint}</small></div>
-      <div className="entry-dialog-actions"><button className="entry-secondary" onClick={onBack}>{c.edit}</button><button className="entry-primary" onClick={onStart}>{c.start}<Icon name="arrow" size={18}/></button></div>
-    </div>
-  </dialog>
-}
-
 export default function EntryGate({ children }) {
   const locale = useLocale(), c = guestCopy(locale), fc = familyCopy(locale)
   const guest = isGuestSession()
   const [loginOpen, setLoginOpen] = useState(false)
   useEffect(() => { const open = () => setLoginOpen(true); window.addEventListener(GUEST_LOGIN_EVENT, open); return () => window.removeEventListener(GUEST_LOGIN_EVENT, open) }, [])
-  const [guideSeen, setGuideSeen] = useState(() => hasSeenEntryGuide(storage))
   const [guideRequested, setGuideRequested] = useState(false)
   const partyRef = useRef(null)
   const modeRef = useRef(null)
@@ -71,7 +47,6 @@ export default function EntryGate({ children }) {
   const collectedCount = collectedPuzzleIds([...journey.completed, ...drawPieceIds(draw.state, journey.journeyId)], bonus).length
   const locked = collectedCount > 0
   const [configuring, setConfiguring] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [mode, setMode] = useState(getExplorationMode)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -90,7 +65,6 @@ export default function EntryGate({ children }) {
   }, [phase, configuring])
   function closeGuide() {
     setGuideRequested(false)
-    setGuideSeen(true)
     rememberEntryGuide(storage)
   }
   function commit(next) {
@@ -102,10 +76,6 @@ export default function EntryGate({ children }) {
     const next = entryTransition(record, action)
     if (next !== record) commit(next)
   }
-  function back() {
-    setConfirmOpen(false)
-    requestAnimationFrame(() => continueRef.current?.focus())
-  }
   function chooseSettings() {
     if (collectionStarted()) return
     setSettingsOpen(false)
@@ -116,7 +86,6 @@ export default function EntryGate({ children }) {
   function start() {
     // Recheck live stores so an already-open dialog cannot bypass a new collection.
     if (collectionStarted() && (mode !== getExplorationMode() || party !== (record.party || existingParty(storage) || 'solo'))) {
-      setConfirmOpen(false)
       setParty(record.party || existingParty(storage) || 'solo')
       setMode(getExplorationMode())
       setNotice('已開始收集拼圖，設定已鎖定。想更換請先重新開始旅程。')
@@ -129,7 +98,6 @@ export default function EntryGate({ children }) {
     const next = entryTransition(record, { type: 'confirm-settings', party })
     if (persisted) commit(next)
     else { setSessionOnly(true); setActiveFamilyEntry(next); setRecord(next) }
-    setConfirmOpen(false)
     setConfiguring(false)
     window.location.hash = 'explore'
   }
@@ -148,7 +116,7 @@ export default function EntryGate({ children }) {
           <button className="entry-provider entry-line" type="button" onClick={() => act({ type: 'login', provider: 'line' })} aria-label="LINE 模擬登入"><img src={asset('line-login.png')} width="180" height="52" alt="LINE Log in"/></button>
         </div>
         <button className="entry-secondary entry-continue guest-browse" type="button" onClick={() => { const result = startGuestSession(); if (!result.ok) setNotice(c.blocked) }}>{c.browse}</button>
-        <HelpTip label="紀錄保存說明">原有的拼圖、照片與旅程進度都會保留。</HelpTip>
+        <p className="entry-keep-note">原有的拼圖、照片與旅程進度都會保留。</p>
       </> : <>
         {guest && <p className="guest-entry-label">{c.guest}</p>}
         {guest && guestPageRestarted && <p className="guest-fresh-note" role="status">{c.fresh}</p>}
@@ -184,7 +152,8 @@ export default function EntryGate({ children }) {
         <div ref={departureRef} className="entry-departure-actions">
           <p className="entry-selection-summary" aria-live="polite">{c.chosen} <strong>{partyLabel(party)} × {modeLabel(mode)}</strong></p>
           {party === 'family' && <p className="entry-family-note" role="status" aria-live="polite" aria-atomic="true">{c.familyHint}</p>}
-          <button ref={continueRef} className="entry-primary entry-continue" type="button" onClick={() => setConfirmOpen(true)}>{c.confirm}<Icon name="arrow" size={18}/></button>
+          {!locked && <p className="entry-inline-rule"><Icon name="info" size={16}/><span><strong>{c.rule}</strong> {c.ruleHint}</span></p>}
+          <button ref={continueRef} className="entry-primary entry-continue" type="button" onClick={start}>{c.start}<Icon name="arrow" size={18}/></button>
         </div>
       </>}
       {configuring && <button className="entry-secondary entry-continue" onClick={() => { setConfiguring(false); setNotice('') }}>取消修改，返回旅程</button>}
@@ -192,7 +161,6 @@ export default function EntryGate({ children }) {
       {sessionOnly && <p className="entry-storage-warning" role="status">無法保存入口設定，本次仍可繼續；關閉後需重新選擇，既有紀錄不會被覆蓋。</p>}
     </section>
     <footer className="entry-footer">從一站開始，把故事一片片收進旅程。</footer>
-    {phase !== 'login' && !confirmOpen && (!guideSeen || guideRequested) && <EntryGuide targets={guideTargets} onClose={closeGuide}/>}
-    {confirmOpen && <ConfirmJourneyDialog party={party} mode={mode} onBack={back} onStart={start}/>}
+    {phase !== 'login' && guideRequested && <EntryGuide targets={guideTargets} onClose={closeGuide}/>}
   </main>
 }

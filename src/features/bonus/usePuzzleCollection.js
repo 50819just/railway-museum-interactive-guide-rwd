@@ -8,6 +8,7 @@ export default function usePuzzleCollection() {
   const journey = useJourney()
   const bonus = useBonus()
   const draw = useDraw()
-  const pieceIds = collectedPuzzleIds([...journey.completed, ...drawPieceIds(draw.state, journey.journeyId)], bonus)
-  return { journey, bonus, pieceIds, collectedCount: pieceIds.length }
+  const drawPieces = drawPieceIds(draw.state, journey.journeyId)
+  const pieceIds = collectedPuzzleIds([...journey.completed, ...drawPieces], bonus)
+  return { journey, bonus, pieceIds, drawPieces, collectedCount: pieceIds.length }
 }

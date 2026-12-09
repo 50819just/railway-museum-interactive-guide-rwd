@@ -20,11 +20,13 @@ export default function DrawHost() {
   const [hidden,setHidden] = useState(document.hidden), [inView,setInView] = useState(false)
   const [hover,setHover] = useState(false), [focused,setFocused] = useState(false)
   const modalOpen = useModalPresence()
+  // My Puzzle already shows the draw entry card, so the floating reminder would repeat it there.
+  const [onPuzzlePage,setOnPuzzlePage] = useState(() => window.location.hash === '#puzzles')
   const root = useRef(null), returnFocus = useRef(null), opening = useRef(null), mounted = useRef(false)
   const pending = pendingDrawOpportunities(state,journey.journeyId)
   const pendingKey = pending.map(o => o.id).join('|')
   const batchKey = unseenDrawKey(pending,notice)
-  const show = !loading && !error && !!batchKey && !modalOpen
+  const show = !loading && !error && !!batchKey && !modalOpen && !onPuzzlePage
   const opportunity = state.opportunities.find(o => o.id === selectedId)
   function dismiss(event) {
     const next = acknowledgeDrawNotice(notice,pendingKey.split('|'))
@@ -41,13 +43,15 @@ export default function DrawHost() {
       setRequest({id:o.id,trigger:event.detail?.trigger})
     }
     function visibility() { setHidden(document.hidden) }
+    function pageChanged() { setOnPuzzlePage(window.location.hash === '#puzzles') }
     function scopeChanged() { close(); setNotice(readDrawNotice(noticeStorage())) }
     window.addEventListener(DRAW_OPEN_EVENT,open)
     window.addEventListener('hashchange',close)
+    window.addEventListener('hashchange',pageChanged)
     window.addEventListener('railway:journey-reset',close)
     window.addEventListener(GUEST_SESSION_EVENT,scopeChanged)
     document.addEventListener('visibilitychange',visibility)
-    return () => { mounted.current = false; window.removeEventListener(DRAW_OPEN_EVENT,open); window.removeEventListener('hashchange',close); window.removeEventListener('railway:journey-reset',close); window.removeEventListener(GUEST_SESSION_EVENT,scopeChanged); document.removeEventListener('visibilitychange',visibility) }
+    return () => { mounted.current = false; window.removeEventListener(DRAW_OPEN_EVENT,open); window.removeEventListener('hashchange',close); window.removeEventListener('hashchange',pageChanged); window.removeEventListener('railway:journey-reset',close); window.removeEventListener(GUEST_SESSION_EVENT,scopeChanged); document.removeEventListener('visibilitychange',visibility) }
   },[state.opportunities,journey.journeyId,close])
   useEffect(() => {
     if (!request || modalOpen) return

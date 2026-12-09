@@ -1,7 +1,6 @@
 import StationHighlights from '../highlights/StationHighlights.jsx'
 import { DRAW_OVERLAY_EVENT } from '../draw/drawNavigation.js'
 import NearbyExplore from '../nearby/NearbyExplore.jsx'
-import HelpTip from '../../components/HelpTip'
 import { t, localize } from '../../i18n/runtime.js'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../../components/Icon'
@@ -17,7 +16,7 @@ import { setExplorationStation } from './explorationStation.js'
 import './ExplorationMode.css'
 import './ExploreDemo.css'
 
-export default function ExplorePage({ active = true }) {
+export default function ExplorePage({ active = true, onOpenGuide }) {
   const { journey: progress, bonus, pieceIds, collectedCount } = usePuzzleCollection()
   const mode = useExplorationMode()
   const free = mode === 'free'
@@ -76,11 +75,14 @@ export default function ExplorePage({ active = true }) {
 
   return <>
     <div ref={navigation} className="explore-toolbar-slot">
-      <ExploreNavigation mode={mode} active={active} progress={progress} collectedCount={collectedCount} total={total} selectedId={selectedId} onSelect={selectStation} mapRequestKey={mapRequestKey} onOverlayChange={setNavigationOverlayOpen}/>
+      <ExploreNavigation onOpenGuide={onOpenGuide} mode={mode} active={active} progress={progress} collectedCount={collectedCount} total={total} selectedId={selectedId} onSelect={selectStation} mapRequestKey={mapRequestKey} onOverlayChange={setNavigationOverlayOpen}/>
       <BonusMissionDropdown stationId={selectedId} active={active} bonus={bonus} completed={progress.completed} collectedCount={collectedCount} total={total} onOverlayChange={setBonusOverlayOpen}/>
     </div>
     <section className="explore-page map-first culture-explore" id="explore">
       <h1 ref={heading} tabIndex={-1} className="sr-only">{t('appShell.copy.explore.copy')}</h1>
+      <div className="explore-intro">
+        {count === 0 && <a className="explore-prep-link" href="#visit"><Icon name="list" size={18}/><span><strong>{t('explorePage.prep.title')}</strong><small>{t('explorePage.prep.text')}</small></span><Icon name="arrow" size={16}/></a>}
+      </div>
       <div ref={feature} className="station-feature-anchor" tabIndex={-1}>
         {!completeSummary && <section className="station-feature" aria-labelledby="station-feature-title">
           <img key={selectedId} className="station-feature-image" src={stationImage(selectedId)} alt={localize(`${selected.name}展區圖片`)} width="1200" height="800" decoding="async"/>
@@ -98,7 +100,6 @@ export default function ExplorePage({ active = true }) {
             <h3>{localize(free && completed ? '這段故事，隨時可以回來看。' : current ? '看過故事，到站收下這片拼圖。' : completed ? '這段故事，隨時可以回來看。' : '先認識展場，稍後再依序抵達。')}</h3>
             {(!current || (free && completed)) && <p className="task-state-note">{localize(completed ? '此站已完成，重掃不會重複發片。' : '預覽不改變進度；首輪仍須依序到站領片。')}</p>}
             <div ref={taskAction} className="task-primary-slot">{nextId ? <button className="primary-button" onClick={free && completed ? openMap : taskPrimary} aria-haspopup={current && !completed ? 'dialog' : undefined}>{localize(primaryLabel)}<Icon name={current ? 'camera' : 'arrow'} size={20}/></button> : <button className="primary-button" onClick={() => { setPreviewId(null); focusFeature() }}>{t('explorePage.primary.button.text.2')}<Icon name="arrow" size={20}/></button>}</div>
-            <HelpTip label="探索操作說明">{localize(current ? '觀察、閱讀與合照都自由參加，不需作答。掃碼僅記錄此裝置的旅程，不驗證現場位置。' : '可由上方「探索旅程」查看已完成與接下來的站點。')}</HelpTip>
             <button className="task-route-button" onClick={openMap}><Icon name="map" size={18}/>{localize(current ? '還沒到？開地圖看看' : '回到園區探索地圖')}</button>
           </>}
         </article>

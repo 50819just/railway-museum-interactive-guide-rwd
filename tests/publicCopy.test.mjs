@@ -42,9 +42,11 @@ test('explore keeps collection progress in the toolbar instead of repeating visi
   assert.ok(navigation.includes('done ? \'已到訪・可回顧\''))
   const map = navigation.split("{visiblePanel === 'map' && <>")[1].split("{visiblePanel === 'collection'")[0]
   assert.doesNotMatch(map, /即時定位|最後確認/u)
-  const guideRules = navigation.split('<HelpTip label="探索選單說明">')[1].split('</HelpTip>')[0]
-  assert.ok(guideRules.includes('不提供即時定位'))
-  assert.ok(guideRules.includes('答題取得的拼圖不代表實際到訪'))
+  // v1.2.4: the toolbar help tip became the game-guide icon; the same disclosures now live in the guide notes.
+  assert.ok(navigation.includes('explore-guide-icon'))
+  const guideCopy = readFileSync(join(root, 'src/i18n/resources.js'), 'utf8')
+  assert.ok(guideCopy.includes('地圖不提供即時定位'))
+  assert.ok(guideCopy.includes('答題取得的拼圖不代表實際到訪'))
 })
 
 // Developer-only payment tooling must retain its financial environment disclosure.

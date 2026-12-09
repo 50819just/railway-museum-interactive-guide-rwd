@@ -18,7 +18,9 @@ import { collectedPuzzleIds } from '../bonus/bonusModel'
 import { createQrScanner } from './qrScanner'
 import { getExplorationMode } from '../explore/explorationMode.js'
 import { setExplorationStation } from '../explore/explorationStation.js'
-import { claimStationWithDraw, getDrawPieceIds } from '../draw/drawStore.js'
+import { claimStationWithDraw, getDrawPieceIds, getDrawSnapshot } from '../draw/drawStore.js'
+import { openDrawOpportunity } from '../draw/drawNavigation.js'
+import { opportunityId } from '../draw/drawModel.js'
 import { drawCopy } from '../draw/drawCopy.js'
 import useLocale from '../../i18n/useLocale.js'
 import './ArrivalFlow.css'
@@ -51,6 +53,7 @@ export default function ArrivalDialog({ stationId, onClose, onContinue, onStatio
   const [camera, setCamera] = useState('idle')
   const [message, setMessage] = useState('')
   const [input, setInput] = useState('')
+  const [manualMessage, setManualMessage] = useState('')
   const [verifiedId, setVerifiedId] = useState(null)
   const [photo, setPhoto] = useState(null)
   const [photoBlob, setPhotoBlob] = useState(null)
@@ -93,11 +96,15 @@ export default function ArrivalDialog({ stationId, onClose, onContinue, onStatio
   useEffect(() => {
     if (savedPhoto) savedNotice.current?.focus()
   }, [savedPhoto])
-  function verify(payload) {
+  function verify(payload, { manual = false } = {}) {
     stopCamera()
     setCamera('idle')
     const result = inspectPayload(getJourneySnapshot(), payload, getExplorationMode())
-    if (!result.ok) { setMessage(result.message); return false }
+    if (!result.ok) {
+      if (manual) { setManualMessage(result.message); setMessage('') } else setMessage(result.message)
+      return false
+    }
+    setManualMessage('')
     setExplorationStation(result.stationId)
     onStationVerified?.(result.stationId)
     setVerifiedId(result.stationId)
@@ -247,6 +254,14 @@ export default function ArrivalDialog({ stationId, onClose, onContinue, onStatio
     skipReturnFocus.current = true
     onContinue()
   }
+  // The draw this arrival just earned, so the reward can be opened right here instead of via the later reminder.
+  const earnedDrawId = phase === 'success' && !drawError && station ? opportunityId(getJourneySnapshot().journeyId, station.id) : null
+  const earnedDraw = earnedDrawId && getDrawSnapshot().state.opportunities.some(o => o.id === earnedDrawId && !o.result)
+  function drawNow() {
+    const id = earnedDrawId
+    finish()
+    setTimeout(() => openDrawOpportunity(id), 0)
+  }
   return <dialog ref={dialog} className={`arrival-dialog ${phase === 'success' ? 'is-success' : ''}`} aria-labelledby="arrival-title" onKeyDown={trapDialogFocus} onCancel={event => { event.preventDefault(); closeFlow() }} onClose={closeFlow}>
     <header className="arrival-header"><div><p className="eyebrow">{t('arrivalDialog.eyebrow.text')}</p><h2 id="arrival-title" ref={stepHeading} tabIndex={-1}>{localize(phase === 'guest-warning' ? c.secondTitle : phase === 'scan' ? '掃一下，留下這一站。' : phase === 'confirm' ? '確認這一站' : alreadyCollected ? '到站確認成功' : '拼圖領取成功')}</h2></div><button className="icon-button" aria-label={t('arrivalDialog.icon.button.aria.label')} onClick={closeFlow}><Icon name="close"/></button></header>
     {phase === 'guest-warning' ? <section className="guest-second-warning"><p>{c.secondBody}</p><button className="primary-button" onClick={loginFromArrival}>{c.login}</button><button className="arrival-text-action" onClick={() => { acceptGuestWarning(); setPhase('confirm') }}>{c.keep}</button></section> : phase === 'scan' ? <>
@@ -255,15 +270,15 @@ export default function ArrivalDialog({ stationId, onClose, onContinue, onStatio
       <button className="primary-button" onClick={startCamera} disabled={camera === 'starting'}><Icon name="camera"/>{t('arrivalDialog.primary.button.text')}</button>
       {camera === 'scanning' && <button className="arrival-text-action" onClick={() => { stopCamera(); setCamera('idle') }}>{t('arrivalDialog.arrival.text.action.text')}</button>}
       <section className="arrival-demo-code"><img src={`${import.meta.env.BASE_URL}images/qr/station-${stationNumber(stationId)}-demo-qr.png`} alt={localize(`第 ${stationNumber(stationId)} 站 QR Code`)} width="396" height="396"/><div><strong>{t('arrivalDialog.strong.text.2')}</strong><HelpTip label="站點碼掃描說明">{t('arrivalDialog.p.text')}</HelpTip><button className="arrival-solid-action" onClick={() => verify(stationPayload(stationId))}>{t('arrivalDialog.arrival.solid.action.text')}</button></div></section>
-      <details className="arrival-manual"><summary>{t('arrivalDialog.summary.text')}</summary><form onSubmit={event => { event.preventDefault(); verify(input) }}><label htmlFor="arrival-payload">{t('arrivalDialog.label.text')}</label><input id="arrival-payload" value={input} onChange={event => setInput(event.target.value)} placeholder={t('arrivalDialog.arrival.payload.placeholder')} autoComplete="off" spellCheck="false"/><button className="arrival-solid-action" type="submit">{t('arrivalDialog.arrival.solid.action.text.2')}</button></form><HelpTip label="手動輸入站點碼說明">{t('arrivalDialog.p.text.2')}</HelpTip></details>
+      <details className="arrival-manual"><summary>{t('arrivalDialog.summary.text')}</summary><form onSubmit={event => { event.preventDefault(); verify(input, { manual: true }) }}><label htmlFor="arrival-payload">{t('arrivalDialog.label.text')}</label><input id="arrival-payload" value={input} onChange={event => { setInput(event.target.value); setManualMessage('') }} placeholder={t('arrivalDialog.arrival.payload.placeholder')} autoComplete="off" spellCheck="false" aria-invalid={manualMessage ? 'true' : undefined} aria-describedby={manualMessage ? 'arrival-payload-error' : undefined}/>{manualMessage && <p id="arrival-payload-error" className="arrival-feedback arrival-manual-error" role="alert">{localize(manualMessage)}</p>}<button className="arrival-solid-action" type="submit">{t('arrivalDialog.arrival.solid.action.text.2')}</button></form><HelpTip label="手動輸入站點碼說明">{t('arrivalDialog.p.text.2')}</HelpTip></details>
     </> : phase === 'confirm' ? <div className="arrival-confirm"><span className="arrival-stamp"><Icon name="pin" size={36}/></span><p className="eyebrow">{t('arrivalDialog.eyebrow.text.2')}</p><h3>{t('arrivalDialog.h3.text', { value1: localize(stationNumber(station.id)) })}<br/>{localize(station.name)}</h3><p>{t('arrivalDialog.p.text.3')}</p><button className="primary-button" onClick={claim} disabled={claimBusy}>{localize((bonus.bonusPieces.includes(station.id) || getDrawPieceIds().includes(station.id)) ? '確認到站，不重複領片' : '確認到站，領一片')}<Icon name="check"/></button><button className="arrival-text-action" onClick={() => { setPhase('scan'); setVerifiedId(null) }}>{t('arrivalDialog.arrival.text.action.text.2')}</button></div> : <div className="arrival-success">
       <section className="arrival-celebration" aria-label={t('arrivalDialog.arrival.celebration.aria.label')}>
         <span className="arrival-stamp arrival-check-animation" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle className="success-ring" cx="32" cy="32" r="27" pathLength="1"/><path className="success-check" d="m19 32 9 9 18-19" pathLength="1"/></svg></span>
         <p className="eyebrow">{t('arrivalDialog.eyebrow.text.3')}</p>
         <h3>{alreadyCollected ? <>{t('arrivalDialog.text.text')}<br/>{t('arrivalDialog.text.text.2')}</> : <>{t('arrivalDialog.text.text.3')}<br/>{t('arrivalDialog.text.text.4', { value1: localize(celebration.collected) })}</>}</h3>
-        <div className="arrival-collection-feedback" role="status"><p>{t('arrivalDialog.p.text.4', { value1: localize(celebration.collected) })}</p><strong>{localize(celebration.complete ? '整套拼圖已收齊；實際到訪可繼續依動線完成。' : `還差 ${celebration.remainingPercent}% 就完成這趟旅程。`)}</strong></div>
+        <div className="arrival-collection-feedback" role="status"><p>{t('arrivalDialog.p.text.4', { value1: localize(celebration.collected) })}</p><strong>{localize(celebration.complete ? '整套拼圖已收齊；實際到訪可繼續依動線完成。' : `已完成 ${celebration.percent}%，繼續往下一站吧。`)}</strong></div>
         <div className="arrival-collection-progress" role="progressbar" aria-label={t('arrivalDialog.arrival.collection.progress.aria.label')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={celebration.percent}><span style={{ width: `${celebration.percent}%` }}/></div>
-        <p className="arrival-device-note">{guest ? c.temporary : t('arrivalDialog.arrival.device.note.text', { value1: localize(stationNumber(station.id)), value2: localize(getJourneySnapshot().sessionOnly ? '瀏覽器目前無法保存進度，關閉後可能遺失。' : '下次回來，可以接著走。') })}</p>
+        {!guest && <p className="arrival-device-note">{t('arrivalDialog.arrival.device.note.text', { value1: localize(stationNumber(station.id)), value2: localize(getJourneySnapshot().sessionOnly ? '瀏覽器目前無法保存進度，關閉後可能遺失。' : '下次回來，可以接著走。') })}</p>}
       </section>
       <p className="draw-arrival-note" role="status">{drawError ? copy.arrivalError : guest ? copy.guestArrivalSaved : copy.arrivalSaved}</p>
       {guest ? <p className="guest-photo-gate">{c.photo}</p> : <section className="arrival-photo-option" aria-labelledby="arrival-photo-title">
@@ -272,7 +287,7 @@ export default function ArrivalDialog({ stationId, onClose, onContinue, onStatio
         {!savedPhoto && <>
           <label className="arrival-photo-label" htmlFor="arrival-photo"><Icon name="camera"/>{t('arrivalDialog.arrival.photo.label.text')}<input id="arrival-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} disabled={photoBusy}/></label>
           <HelpTip label="照片操作說明">{t('arrivalDialog.arrival.photo.note.text')}</HelpTip>
-          <details className="arrival-photo-tools"><summary>{t('arrivalDialog.summary.text.2')}</summary><div className="arrival-photo-actions"><button className="arrival-solid-action" onClick={startPhotoCamera} disabled={photoBusy || camera === 'photo-starting'}>{t('arrivalDialog.arrival.solid.action.text.3')}</button><button className="arrival-solid-action" onClick={saveDemoPhoto} disabled={photoBusy}>{t('arrivalDialog.arrival.solid.action.text.4')}</button></div><HelpTip label="照片操作說明">{t('arrivalDialog.arrival.photo.note.text.2')}</HelpTip></details>
+          <details className="arrival-photo-tools"><summary>{t('arrivalDialog.summary.text.2')}</summary><div className="arrival-photo-actions"><button className="arrival-solid-action" onClick={startPhotoCamera} disabled={photoBusy || camera === 'photo-starting'}>{t('arrivalDialog.arrival.solid.action.text.3')}</button><button className="arrival-solid-action" onClick={saveDemoPhoto} disabled={photoBusy}>{t('arrivalDialog.arrival.solid.action.text.4')}</button></div></details>
         </>}
         <div hidden={!['photo-starting', 'photo-ready'].includes(camera)} className="arrival-photo-camera"><video ref={photoVideo} autoPlay playsInline muted aria-label={t('arrivalDialog.video.aria.label.2')}/>{camera === 'photo-starting' ? <p role="status">{t('arrivalDialog.p.text.6')}</p> : <button className="arrival-solid-action" onClick={takePhoto} disabled={photoBusy}>{t('arrivalDialog.arrival.solid.action.text.5')}</button>}<button className="arrival-text-action" onClick={() => { stopCamera(); setCamera('idle') }}>{t('arrivalDialog.arrival.text.action.text.3')}</button></div>
         {photo && <figure className="arrival-photobooth-preview"><img src={photo} alt={localize(photoSource === 'ai-demo' ? localize('親子合照預覽') : localize('剛選擇或拍攝的本機合照預覽'))}/><figcaption>{t('arrivalDialog.figcaption.text', { value1: localize(stationNumber(station.id)), value2: localize(station.name) })}<br/>{localize(photoSourceLabel(photoSource))}・{localize(savedPhoto ? '已存本機相簿' : '尚未儲存')}</figcaption></figure>}
@@ -281,7 +296,7 @@ export default function ArrivalDialog({ stationId, onClose, onContinue, onStatio
         {savedPhoto && <div ref={savedNotice} className="arrival-photo-saved" role="status" tabIndex={-1}><strong>{t('arrivalDialog.strong.text.3')}</strong><p>{t('arrivalDialog.p.text.8')}</p><a href="#photos" onClick={() => { skipReturnFocus.current = true }}>{t('arrivalDialog.a.text.2')}<Icon name="arrow" size={16}/></a></div>}
       </section>}
     </div>}
-    {phase === 'success' && <footer className="arrival-success-actions"><p>{guest ? c.temporary : localize(photoBusy ? '離開不會取消已開始的本機儲存，結果可到紀念照區查看。' : '不拍照也能繼續，收藏與到訪紀錄不受影響。')}</p><button className="primary-button" onClick={finish}>{localize(photoBusy ? '照片處理中，可先繼續' : !nextStationId(getJourneySnapshot()) ? '完成首輪，回地圖' : getExplorationMode() === 'free' ? '回地圖，選下一站' : savedPhoto ? '繼續下一站' : photo ? '先不儲存，繼續下一站' : '略過合照，繼續下一站')}<Icon name="arrow"/></button></footer>}
+    {phase === 'success' && <footer className="arrival-success-actions">{earnedDraw && <button className="arrival-draw-now" type="button" onClick={drawNow}><Icon name="gift" size={20}/>{copy.drawNow}</button>}{!guest && <p>{localize(photoBusy ? '離開不會取消已開始的本機儲存，結果可到紀念照區查看。' : '不拍照也能繼續，收藏與到訪紀錄不受影響。')}</p>}<button className="primary-button" onClick={finish}>{localize(photoBusy ? '照片處理中，可先繼續' : !nextStationId(getJourneySnapshot()) ? '完成首輪，回地圖' : getExplorationMode() === 'free' ? '回地圖，選下一站' : savedPhoto ? '繼續下一站' : photo ? '先不儲存，繼續下一站' : '略過合照，繼續下一站')}<Icon name="arrow"/></button></footer>}
     {message && <p className="arrival-feedback" role="alert">{localize(message)}</p>}
 
   </dialog>

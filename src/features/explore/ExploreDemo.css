@@ -161,5 +161,21 @@
 .app-shell #main .station-feature-caption { margin: 6px 0 14px; }
 /* Shared footprint for exploration and redemption banners at each breakpoint. */
 .app-shell #main :is(.station-feature,.redeem-hero) { min-height: 390px; }
-@media (max-width:700px) { .app-shell #main :is(.station-feature,.redeem-hero) { min-height: 434px; } }
-@media (max-width:359px) { .app-shell #main :is(.station-feature,.redeem-hero) { min-height: 472px; } }
+@media (max-width:700px) { .app-shell #main .redeem-hero { min-height: 434px; } }
+@media (max-width:359px) { .app-shell #main .redeem-hero { min-height: 472px; } }
+/* Mobile: keep the station banner shorter so the arrival action stays in the first screen. */
+@media (max-width:700px) { .app-shell #main .station-feature { min-height: 300px; } .app-shell #main .station-feature-copy { padding-top: 112px; } }
+@media (max-width:359px) { .app-shell #main .station-feature { min-height: 330px; } }
+/* First-visit shortcut to the visit checklist; hidden once the first station is recorded. */
+.app-shell #main .explore-prep-link { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-card); color: var(--teal); text-decoration: none; min-height: 48px; }
+.app-shell #main .explore-prep-link > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.app-shell #main .explore-prep-link strong { font-size: 14px; line-height: 1.5; }
+.app-shell #main .explore-prep-link small { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.app-shell #main .explore-prep-link:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
+/* Guide chip and prep card sit inside the page padding so they line up with the station card. */
+.app-shell #main .explore-intro{display:grid;gap:10px;margin:0 0 16px}
+.app-shell #main .explore-intro:empty{display:none}
+.app-shell #main .explore-intro .explore-prep-link{margin:0}
+.app-shell #main .explore-guide-icon{display:inline-grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:transparent;color:var(--teal);cursor:pointer}
+.app-shell #main .explore-guide-icon:hover{color:var(--gold-ink,#795f2e)}
+.app-shell #main .explore-guide-icon:focus-visible{outline:2px solid currentColor;outline-offset:1px}

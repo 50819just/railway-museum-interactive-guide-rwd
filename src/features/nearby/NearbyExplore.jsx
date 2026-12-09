@@ -50,7 +50,7 @@ export default function NearbyExplore({ stationId, active, bonus, completed, col
   if (view === 'dismissed') return <button type="button" className="nearby-explore-reopen" onClick={() => changeView('expanded')}><Icon name="map" size={17}/>{copy('reopen')}<Icon name="chevronDown" size={15}/></button>
   return <section className="nearby-explore" aria-label={copy('title')} data-station-id={stationId}>
     <header className="nearby-explore-header">
-      <button className="nearby-explore-toggle" type="button" aria-expanded={view === 'expanded'} aria-controls={contentId} aria-label={copy(view === 'expanded' ? 'collapse' : 'expand')} onClick={() => changeView(view === 'expanded' ? 'collapsed' : 'expanded')}><Icon name="map" size={18}/><span>{copy('title')}</span><Icon name="chevronDown" size={15}/></button>
+      <button className="nearby-explore-toggle" type="button" aria-expanded={view === 'expanded'} aria-controls={contentId} aria-label={copy(view === 'expanded' ? 'collapse' : 'expand')} onClick={() => changeView(view === 'expanded' ? 'collapsed' : 'expanded')}><span className="panel-icon"><Icon name="map" size={19}/></span><span><strong>{copy('title')}</strong><small>{copy('subtitle')}</small></span><Icon name="chevronDown" size={19}/></button>
       <HelpTip label={copy('help')}>{copy('note')}</HelpTip>
       <button className="nearby-explore-close" type="button" aria-label={copy('close')} onClick={() => changeView('dismissed')}><Icon name="close" size={17}/></button>
     </header>

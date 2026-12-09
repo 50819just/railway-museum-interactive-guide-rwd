@@ -62,3 +62,6 @@
 
 .more-release-version { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.8; }
 .more-release-version strong { color: var(--teal); font-weight: 600; }
+/* External-link and official-source notes merged into one visible line (was two help icons). */
+.more-official-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-low, #f4f1e8); color: var(--muted, #4b5456); font-size: 12px; line-height: 1.7; }
+.more-official-note svg { flex-shrink: 0; margin-top: 3px; }

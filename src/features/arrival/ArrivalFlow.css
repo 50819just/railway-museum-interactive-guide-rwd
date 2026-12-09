@@ -36,3 +36,8 @@
   .arrival-photo-heading h4 { font-size: 15px; }
   .arrival-dialog.is-success .arrival-photo-option { padding: 16px; }
 }
+
+.arrival-manual .arrival-manual-error{margin:0;padding:10px 12px;font-size:13px;color:#6c470d;background:#fff1d9}.arrival-manual input[aria-invalid="true"]{border-color:#b5761b;box-shadow:0 0 0 2px #f3d39d}
+/* Reward first: the draw just earned gets a gold button above "continue". */
+.arrival-draw-now{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0 0 10px;border:0;border-radius:14px;background:linear-gradient(135deg,#e9bd57,#c98f2a);color:#2a1d05;font-size:16px;font-weight:800;box-shadow:0 6px 16px #c98f2a40;cursor:pointer}
+.arrival-draw-now:focus-visible{outline:3px solid #123f46;outline-offset:3px}

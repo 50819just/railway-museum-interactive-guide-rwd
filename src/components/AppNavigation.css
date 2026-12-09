@@ -50,3 +50,15 @@
 
 .navigation-version { display: flex; align-items: center; justify-content: center; gap: 8px; margin: auto 0 0; padding-top: 20px; color: var(--muted); font-size: 10px; line-height: 1.6; letter-spacing: .04em; }
 .navigation-version > span { font-variant-numeric: tabular-nums; }
+/* Guest identity lives in the header login button instead of a separate strip. */
+.header-login-button.is-guest { gap: 6px; padding-left: 6px; }
+.header-guest-tag { padding: 3px 8px; border-radius: 999px; background: #e4c47f; color: #1f3a3d; font-size: 11px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+/* Keep the guest tag visible on phones, where the "登入" text is hidden and only the icon remains. */
+.app-shell .header-login-button.is-guest > .header-guest-tag { display: inline-block; }
+.app-shell .header-login-button.is-guest { min-width: 0; }
+@media (max-width:380px) { .app-shell .header-login-button.is-guest { width: auto; padding: 6px 10px 6px 6px; } }
+/* Smallest phones: the text tag would push the header onto two rows, so mark guests with a gold ring instead. */
+@media (max-width:359px) {
+  .app-shell .header-login-button.is-guest { width: 44px; padding: 10px; box-shadow: inset 0 0 0 2px #e4c47f; }
+  .app-shell .header-login-button.is-guest > .header-guest-tag { display: none; }
+}

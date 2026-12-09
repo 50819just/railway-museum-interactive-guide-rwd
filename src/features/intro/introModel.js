@@ -1,5 +1,5 @@
 export const INTRO_STORAGE_KEY = 'railway.intro.v1'
-export const INTRO_STEP_COUNT = 3
+export const INTRO_STEP_COUNT = 4
 
 const emptyRecord = () => ({ version: 1, started: false, onboardingDone: false })
 const validRecord = value => value?.version === 1 && typeof value.started === 'boolean' && typeof value.onboardingDone === 'boolean' && (!value.onboardingDone || value.started)
@@ -44,6 +44,10 @@ export function introTransition(state, action) {
     case 'skip':
       if (state.phase !== 'tutorial') return state
       return { ...state, record: { version: 1, started: true, onboardingDone: true }, phase: 'closed', step: 0 }
+    case 'openTutorial':
+      // First visit only: once finished or skipped, the guide stays closed until reopened from the menu.
+      if (state.phase !== 'closed' || state.record.onboardingDone) return state
+      return { ...state, phase: 'tutorial', step: 0, replay: false }
     case 'replayWelcome':
       return { ...state, phase: 'welcome', step: 0, replay: true }
     case 'replayTutorial':

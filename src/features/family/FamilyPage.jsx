@@ -75,11 +75,6 @@ export default function FamilyPage({ onNavigate }) {
   }
   return <section className="family-page" aria-labelledby="family-title">
     <header className="family-heading"><p className="eyebrow">{t('familyPage.eyebrow.text')}</p><h1 id="family-title" tabIndex={-1}>{t('appShell.copy.family.copy')}</h1><p>{t('familyPage.p.text')}</p></header>
-    <FamilyTeamCard/>
-    <FamilyCollectionNotice/>
-    <HelpTip label={fc.groupLabel}>{fc.group}</HelpTip>
-    <DemoLoginCard onSuccess={() => onNavigate('payment-demo')}/>
-    <HelpTip label="親子同行玩法說明"><strong>{t('familyPage.h2.text')}</strong><br/>{t('familyPage.p.text.2')}<br/>{t('familyPage.dt.text')}：{t('familyPage.dd.text')}<br/>{t('familyPage.dt.text.2')}：{t('familyPage.dd.text.2')}<br/>{t('familyPage.dt.text.3')}：{t('familyPage.dd.text.3')}<br/>{t('familyPage.dt.text.4')}：{t('familyPage.dd.text.4')}</HelpTip>
     {problem && <p ref={errorRef} tabIndex={-1} className="family-error" role="alert">{localize(problem)}</p>}
     <p ref={feedbackRef} tabIndex={-1} className="family-feedback" role="status" aria-live="polite">{localize(notice)}</p>
     <div className="family-main">
@@ -100,6 +95,11 @@ export default function FamilyPage({ onNavigate }) {
       {g.reset?.status==='waiting' ? <div className="family-invite"><h3 ref={resetPromptRef} tabIndex={-1}>{localize(g.members.length===1?'請再次確認單人重設':'等待另一位成員同意')}</h3><p>{localize(g.members.length===1?'你是一人組，可由自己確認，不需第二人。':'成員僅在此裝置切換；未回應或拒絕，都不算同意，不會自動清除。')}</p>{g.members.length===1 || (member && g.reset.by!==member.id) ? <div className="family-actions"><button disabled={!member || !!problem} aria-haspopup="dialog" onClick={()=>setClearConfirm(true)}><Icon name="check" size={18}/>{t('familyPage.button.text.5')}</button>{g.members.length===2 && <button disabled={!member || !!problem} onClick={()=>act({type:'rejectReset'},'已拒絕重設，原紀錄保留。')}><Icon name="close" size={18}/>{t('familyPage.button.text.6')}</button>}</div> : <p className="family-muted">{t('familyPage.family.muted.text.3')}</p>}{member?.id===g.reset.by && <button disabled={!!problem} onClick={()=>act({type:'cancelReset'},'已撤回重設，原紀錄保留。')}><Icon name="back" size={18}/>{t('familyPage.button.text.7')}</button>}</div> : <button disabled={!member || !!problem} onClick={()=>act({type:'requestReset'},g.members.length===1?'請再次確認，尚未清除紀錄。':'已提出重設，等待另一位同意；目前沒有清除紀錄。')}><Icon name="restart" size={18}/>{t('familyPage.button.text.8')}</button>}
       </section></>}
     </div>
+    <FamilyTeamCard/>
+    <FamilyCollectionNotice/>
+    <HelpTip label={fc.groupLabel}>{fc.group}</HelpTip>
+    <HelpTip label="親子同行玩法說明"><strong>{t('familyPage.h2.text')}</strong><br/>{t('familyPage.p.text.2')}<br/>{t('familyPage.dt.text')}：{t('familyPage.dd.text')}<br/>{t('familyPage.dt.text.2')}：{t('familyPage.dd.text.2')}<br/>{t('familyPage.dt.text.3')}：{t('familyPage.dd.text.3')}<br/>{t('familyPage.dt.text.4')}：{t('familyPage.dd.text.4')}</HelpTip>
+    <DemoLoginCard onSuccess={() => onNavigate('payment-demo')}/>
     {clearConfirm && <ConfirmActionDialog title={t('familyPage.ConfirmActionDialog.title')} confirmLabel={t('familyPage.ConfirmActionDialog.confirmLabel')} cancelLabel={t('familyPage.ConfirmActionDialog.cancelLabel')} onCancel={()=>setClearConfirm(false)} onConfirm={()=>{if(!act({type:'approveReset'},'已記錄這位成員的同意；符合共同同意條件時才會清除同行紀錄。'))throw Error('操作未完成，紀錄沒有清除，請查看頁面提示。')}}><p>{t('familyPage.p.text.5')}</p><p>{t('familyPage.p.text.6')}</p></ConfirmActionDialog>}
     <footer className="family-footer"><button onClick={()=>onNavigate('explore')}><Icon name="back" size={18}/>{t('familyPage.button.text.9')}</button><button onClick={()=>onNavigate('train')}><Icon name="gift" size={18}/>{t('familyPage.button.text.10')}</button></footer>
   </section>

@@ -5,3 +5,16 @@
 .draw-bank-note{grid-column:2/-1;font-size:12px;color:var(--muted);margin:0!important}.draw-bank-history{grid-column:2/-1;display:inline-flex;align-items:center;justify-self:start;gap:7px;min-height:44px;font-size:13px;font-weight:600;text-underline-offset:4px}
 @media(max-width:1000px){.draw-reminder{margin:10px 20px}}
 @media(max-width:400px){.draw-reminder{margin:8px 12px;padding:9px 8px;gap:6px;grid-template-columns:20px minmax(0,1fr) auto 36px}.draw-reminder-copy p{font-size:12px}.draw-reminder-copy small{font-size:10px}.draw-reminder-open{padding-inline:10px;min-width:48px}.draw-reminder-close{width:36px}}
+/* Pending draw: slow golden glow on the border plus a soft light sweep, so the chance is noticed without shouting. */
+.draw-reminder{position:relative;overflow:hidden;border-color:#d9b25f;box-shadow:0 0 0 1px #e8c87a66,0 0 10px #e3b34a33}
+.draw-reminder>*{position:relative;z-index:1}
+.draw-reminder::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#fff3cf99 50%,transparent 65%);transform:translateX(-120%)}
+.draw-reminder-icon{color:#b9851f}
+@media(prefers-reduced-motion:no-preference){
+  .draw-reminder{animation:draw-reminder-glow 2.8s ease-in-out infinite}
+  .draw-reminder::after{animation:draw-reminder-sweep 4.2s ease-in-out infinite}
+  .draw-reminder-icon svg{animation:draw-reminder-twinkle 2.8s ease-in-out infinite}
+}
+@keyframes draw-reminder-glow{0%,100%{border-color:#d9b25f;box-shadow:0 0 0 1px #e8c87a55,0 0 6px #e3b34a22}50%{border-color:#f2c75c;box-shadow:0 0 0 2px #f4d58acc,0 0 18px #eab84a73}}
+@keyframes draw-reminder-sweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes draw-reminder-twinkle{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.12);filter:drop-shadow(0 0 4px #f2c75c)}}

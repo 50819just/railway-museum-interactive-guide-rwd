@@ -9,7 +9,7 @@ import { readGiftReturn, saveGiftReturn } from '../payment/publicStageClient.mjs
 import useOrderRecords from './useOrderRecords.js'
 import { rewardTitle, drawText } from '../draw/drawCopy.js'
 import { stations } from '../../data/stations.js'
-import { inRecordFilter, recordFilterCounts } from './recordFilters.js'
+import { inRecordFilter, recordFilterCounts, purchaseSummaryCounts } from './recordFilters.js'
 import { openDrawOpportunity, rewardHistoryRequested, consumeRewardHistory, REWARD_HISTORY_EVENT } from '../draw/drawNavigation.js'
 import { recordsCopy } from './recordsCopy.mjs'
 import './RecordsCenter.css'
@@ -47,11 +47,11 @@ function RecordsDialog({data,onClose,onManage,onNavigate,initialFilter='all'}) {
   </dialog>
 }
 export default function RecordsCenter({onManage,onNavigate,onOpenChange}) {
-  const [open,setOpen]=useState(rewardHistoryRequested),[entryFilter,setEntryFilter]=useState(()=>rewardHistoryRequested()?'reward':'all'),data=useOrderRecords(open),locale=useLocale(),c=recordsCopy(locale),counts=recordFilterCounts(data.items)
+  const [open,setOpen]=useState(rewardHistoryRequested),[entryFilter,setEntryFilter]=useState(()=>rewardHistoryRequested()?'reward':'all'),data=useOrderRecords(open),locale=useLocale(),c=recordsCopy(locale),counts=purchaseSummaryCounts(data.items)
   useEffect(()=>{consumeRewardHistory();const requested=()=>{if(consumeRewardHistory()){setEntryFilter('reward');setOpen(true)}};window.addEventListener(REWARD_HISTORY_EVENT,requested);return()=>window.removeEventListener(REWARD_HISTORY_EVENT,requested)},[])
   useEffect(()=>{onOpenChange?.(open);return()=>onOpenChange?.(false)},[open,onOpenChange])
   const close=useCallback(()=>setOpen(false),[])
   const legacy=data.guest?null:giftContext()
   function openLegacy(){try{const context=giftContext();if(context&&saveGiftReturn(window.sessionStorage,{...context,dismissed:false}))window.dispatchEvent(new Event('railway-gift-stage-return-open'))}catch{/* The original return context remains untouched. */}}
-  return <section className="records-center" aria-labelledby="records-center-title"><div className="records-center-heading"><span className="records-center-icon"><Icon name="list" size={24}/></span><div><h2 id="records-center-title">{c.title}</h2><p>{c.intro}</p></div><HelpTip label={c.summaryHelp}>{c.summaryHelp}</HelpTip></div><div className="records-summary">{['unpaid','pickup','done'].map(key=><span key={key}><strong>{data.loading?'—':formatNumber(counts[key])}</strong><small>{c[key]}</small></span>)}<button type="button" className="records-open" aria-haspopup="dialog" onClick={()=>{setEntryFilter('all');setOpen(true)}}>{c.open}<Icon name="arrow" size={14}/></button></div>{legacy&&!data.items.some(i=>i.source==='stage'&&i.id===legacy.orderId)&&<button type="button" className="records-legacy" onClick={openLegacy}>{c.query}</button>}{data.error&&<p className="records-warning" role="status">{c.readError}</p>}{open&&<RecordsDialog key={entryFilter} initialFilter={entryFilter} data={data} onClose={close} onManage={onManage} onNavigate={onNavigate}/>}</section>
+  return <section className="records-center" aria-labelledby="records-center-title"><div className="records-center-heading"><span className="records-center-icon"><Icon name="list" size={24}/></span><div><h2 id="records-center-title">{c.title}</h2><p>{c.intro}</p></div></div><div className="records-summary">{['unpaid','pickup','done'].map(key=><span key={key}><strong>{data.loading?'—':formatNumber(counts[key])}</strong><small>{c[key]}</small></span>)}<button type="button" className="records-open" aria-haspopup="dialog" onClick={()=>{setEntryFilter('all');setOpen(true)}}>{c.open}<Icon name="arrow" size={14}/></button></div>{legacy&&!data.items.some(i=>i.source==='stage'&&i.id===legacy.orderId)&&<button type="button" className="records-legacy" onClick={openLegacy}>{c.query}</button>}{data.error&&<p className="records-warning" role="status">{c.readError}</p>}{open&&<RecordsDialog key={entryFilter} initialFilter={entryFilter} data={data} onClose={close} onManage={onManage} onNavigate={onNavigate}/>}</section>
 }

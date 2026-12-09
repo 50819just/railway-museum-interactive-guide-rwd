@@ -11,7 +11,7 @@ import './ExploreNavigation.css'
 
 function sessionStorageOrNull() { try { return window.sessionStorage } catch { return null } }
 
-export default function ExploreNavigation({ active = true, mode = 'sequential', progress, collectedCount = progress.completed.length, total = stations.length, selectedId, onSelect, mapRequestKey = 0, onOverlayChange }) {
+export default function ExploreNavigation({ active = true, mode = 'sequential', progress, collectedCount = progress.completed.length, total = stations.length, selectedId, onSelect, mapRequestKey = 0, onOverlayChange, onOpenGuide }) {
   const [panel, setPanel] = useState(null)
   const [notice, setNotice] = useState(() => initialNotice(progress.completed, readNotice(sessionStorageOrNull())))
   const [request, setRequest] = useState(mapRequestKey)
@@ -96,7 +96,7 @@ export default function ExploreNavigation({ active = true, mode = 'sequential', 
         <progress value={collectedCount} max={total} aria-label={localize(`已收集 ${collectedCount} 片，共 ${total} 片`)}/>
       </div>
       <p className="sr-only" role="status" aria-live="polite">{localize(notice.unread && next ? `下一個到訪地點：${next.name}` : '')}</p>
-      <HelpTip label="探索選單說明">左側可查看園區地圖與站點，右側可回顧探索旅程。收下拼圖後，進度會自動更新；額外挑戰會另行提醒。地圖不提供即時定位；答題取得的拼圖不代表實際到訪。</HelpTip>
+      {onOpenGuide && <button type="button" className="explore-guide-icon" onClick={onOpenGuide} aria-label={t('explorePage.guide')} title={t('explorePage.guide')}><Icon name="help" size={20}/></button>}
     </div>
     {visiblePanel === 'map' && <>
       <div className="explore-popup-scrim" onClick={() => close()} aria-hidden="true"/>

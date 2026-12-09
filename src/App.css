@@ -126,3 +126,5 @@
 .footer-explore { background: var(--teal); color: var(--cream); }
 .footer-explore:hover { background: var(--deep); }
 @media(max-width:359px) { .asset-page-footer { flex-direction: column; } }
+/* Inline page fallback keeps the header and bottom navigation visible while a page chunk loads. */
+.page-loading { margin: 48px auto; text-align: center; font-size: 14px; color: var(--muted); }

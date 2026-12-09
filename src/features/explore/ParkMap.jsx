@@ -17,7 +17,7 @@ function Scenery({ progress, mode }) {
     <rect x="150" y="108" width="118" height="73" rx="2" fill="#6e8881"/><rect x="150" y="108" width="118" height="73" fill="url(#roof-lines)"/><path d="M149 145h120" stroke="#c5cfc0"/>
     <rect x="160" y="260" width="105" height="40" rx="2" fill="#80938a"/><rect x="160" y="260" width="105" height="40" fill="url(#roof-lines)"/>
     <g fill="#ae8270"><rect x="71" y="331" width="66" height="29"/><path d="m66 331 38-19 39 19Z" fill="#6c8079"/><rect x="97" y="340" width="13" height="20" fill="#e9dfc9"/></g>
-    <g transform="translate(280 327)"><circle r="31" fill="#d2cbb6" stroke="#a5a490"/><circle r="22" fill="none" stroke="#b4b39d"/><path d="m-24 18 48-36m-43 42 42-31" stroke="#758a81" strokeWidth="3"/><rect x="-20" y="-7" width="40" height="14" rx="2" fill="#496a64" transform="rotate(-37)"/></g>
+    <g transform="translate(288 311) scale(.8)"><circle r="31" fill="#d2cbb6" stroke="#a5a490"/><circle r="22" fill="none" stroke="#b4b39d"/><path d="m-24 18 48-36m-43 42 42-31" stroke="#758a81" strokeWidth="3"/><rect x="-20" y="-7" width="40" height="14" rx="2" fill="#496a64" transform="rotate(-37)"/></g>
     <g fill="#8c9d8a">{trees.map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r={i%2?9:12}/><circle cx={x-3} cy={y-3} r="6" fill="#a3b29a"/><path d={`M${x} ${y+8}v9`} stroke="#7c8c75" strokeWidth="2"/></g>)}</g>
     <g fill="#f6f3e9" fontSize="9" fontFamily="sans-serif" textAnchor="middle"><text x="209" y="138">{t('parkMap.text.text')}</text><text x="212" y="284">{t('parkMap.text.text.2')}</text></g>
     <polyline points={route} fill="none" stroke="#46726b" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
